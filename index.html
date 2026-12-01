@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="NotaPonderada: calcula tus notas por cortes y porcentajes, conoce tu promedio y descarga tu reporte en PDF.">
+  <meta name="theme-color" content="#0b1019">
+  <title>NotaPonderada — Calculadora de notas y PDF</title>
+
+  <!-- Aplica el tema guardado antes de pintar (evita el parpadeo) -->
+  <script>
+    try {
+      var saved = localStorage.getItem("np-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (e) {}
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- Iconos (sprite SVG) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+  </svg>
+
+  <!-- ───────── Barra superior ───────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-cap"/></svg></span>
+      <h1>Nota<span>Ponderada</span></h1>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <p class="subtitle">Calcula tus notas, conoce tu promedio y genera tu PDF</p>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="theme-toggle" role="group" aria-label="Tema de la página">
+        <button type="button" data-theme-btn="dark" aria-label="Modo oscuro" aria-pressed="true"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button type="button" data-theme-btn="light" aria-label="Modo claro" aria-pressed="false"><svg class="icon"><use href="#i-sun"/></svg></button>
+      </div>
+      <button type="button" id="infoBtn" class="icon-btn" aria-label="Cómo funciona"><svg class="icon icon-lg"><use href="#i-info"/></svg></button>
+    </div>
+  </header>
+
+  <main class="container layout-grid">
+
+    <!-- ───────── Columna izquierda: configuración y cortes ───────── -->
+    <section class="panel" aria-labelledby="cfgTitle">
+      <div class="panel-head">
+        <h2 id="cfgTitle"><svg class="icon icon-lg"><use href="#i-gear"/></svg>Configuración y datos</h2>
+      </div>
+      <p class="panel-desc">Define la escala, el mínimo y agrega tus cortes o evaluaciones.</p>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label for="scaleSelect"><svg class="icon"><use href="#i-scale"/></svg>Escala de notas</label>
+          <select id="scaleSelect">
+            <option value="5" selected>0.0 - 5.0</option>
+            <option value="10">0.0 - 10.0</option>
+            <option value="100">0 - 100</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="careerOrGrade"><svg class="icon"><use href="#i-calendar"/></svg>Curso o carrera (opcional)</label>
+          <input type="text" id="careerOrGrade" placeholder="Ej. Ingeniería de Sistemas" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="periodOrCut"><svg class="icon"><use href="#i-check"/></svg>Periodo o corte (opcional)</label>
+          <input type="text" id="periodOrCut" placeholder="Ej. 2026-2" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label for="minPassing"><svg class="icon"><use href="#i-star"/></svg>Nota mínima para aprobar</label>
+          <input type="number" id="minPassing" value="3.0" step="any" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="subjectName"><svg class="icon"><use href="#i-chart"/></svg>Materia / Asignatura (opcional)</label>
+          <input type="text" id="subjectName" placeholder="Ej. Estructuras de Datos" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="studentName"><svg class="icon"><use href="#i-user"/></svg>Nombre (opcional)</label>
+          <input type="text" id="studentName" placeholder="Ej. Tu nombre" autocomplete="name">
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2><svg class="icon icon-lg"><use href="#i-list"/></svg>Cortes / Evaluaciones</h2>
+        <div class="section-actions">
+          <button type="button" id="clearAllBtn" class="link-btn" title="Borra solo las notas, conserva los porcentajes">
+            <svg class="icon"><use href="#i-eraser"/></svg>Limpiar notas
+          </button>
+          <button type="button" id="addRowBtn" class="btn btn-add">
+            <svg class="icon"><use href="#i-plus"/></svg>Agregar corte
+          </button>
+        </div>
+      </div>
+
+      <div class="rows-head" aria-hidden="true">
+        <span>Nombre</span><span>Peso</span><span>Nota</span><span></span>
+      </div>
+      <div id="rowsContainer" class="rows-list"></div>
+
+      <div class="total-line">
+        <span id="totalPercentChip" class="chip ok">Suma de pesos: 100%</span>
+      </div>
+      <div id="percentAlert" class="alert hidden" role="alert"></div>
+
+      <div class="actions-row">
+        <button type="button" id="resetBtn" class="btn btn-ghost">
+          <svg class="icon"><use href="#i-reset"/></svg>Restablecer
+        </button>
+        <button type="button" id="calcBtn" class="btn btn-primary">
+          <svg class="icon"><use href="#i-calc"/></svg>Calcular Ahora
+        </button>
+      </div>
+    </section>
+
+    <!-- ───────── Columna derecha: resumen en tiempo real ───────── -->
+    <aside class="panel summary-panel" id="summaryPanel" aria-labelledby="sumTitle" aria-live="polite">
+      <div class="panel-head">
+        <h2 id="sumTitle"><svg class="icon icon-lg"><use href="#i-chart"/></svg>Resumen en tiempo real</h2>
+        <span id="updatedPill" class="pill"><svg class="icon"><use href="#i-check"/></svg>Actualizado</span>
+      </div>
+
+      <div class="average-box">
+        <div class="ring" id="ring" data-state="idle">
+          <svg viewBox="0 0 200 200" class="ring-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" style="stop-color: var(--ring-a)"/>
+                <stop offset="100%" style="stop-color: var(--ring-b)"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="100" cy="100" r="86"/>
+            <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="86" stroke="url(#ringGrad)"/>
+          </svg>
+          <div class="ring-content">
+            <strong id="averageValue" class="average-number">0.00</strong>
+            <span class="label">Promedio final</span>
+            <span id="scaleLabel" class="muted">/ 5.0</span>
+          </div>
+        </div>
+
+        <div class="metrics-list">
+          <div class="metric-item">
+            <span>Porcentaje evaluado</span>
+            <strong id="evaluatedPercent">0%</strong>
+            <div class="progress"><span id="evaluatedBar"></span></div>
+          </div>
+          <div class="metric-item">
+            <span>Porcentaje restante</span>
+            <strong id="remainingPercent">100%</strong>
+            <div class="progress"><span id="remainingBar" class="bar-muted"></span></div>
+          </div>
+          <div class="metric-item">
+            <span>Nota requerida para aprobar</span>
+            <div id="neededGrade" class="needed idle"></div>
+          </div>
+        </div>
+      </div>
+
+      <p id="statusMessage" class="status-text idle"></p>
+
+      <h3><svg class="icon icon-lg"><use href="#i-table"/></svg>Detalle de cálculos</h3>
+      <div class="detail-table-wrap">
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th>Corte</th>
+              <th>Porcentaje</th>
+              <th>Nota</th>
+              <th>Aporte al promedio</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+
+      <button type="button" id="downloadPdfBtn" class="btn btn-primary btn-full">
+        <svg class="icon"><use href="#i-download"/></svg>Descargar PDF
+      </button>
+    </aside>
+  </main>
+
+  <!-- ───────── Pie de página ───────── -->
+  <footer class="footer">
+    <div class="footer-left">
+      <svg class="icon icon-lg accent"><use href="#i-cap"/></svg>
+      <strong>NotaPonderada</strong>
+      <span class="dot">·</span>
+      <span>Tu aliado académico</span>
+    </div>
+    <div class="footer-right">
+      <button type="button" id="footerThemeBtn" class="footer-btn" aria-label="Cambiar tema">
+        <svg class="icon"><use id="footerThemeIcon" href="#i-moon"/></svg>
+        <span id="footerThemeLabel">Modo oscuro</span>
+      </button>
+      <span class="made"><svg class="icon fill heart"><use href="#i-heart"/></svg>Hecho con pasión por la educación</span>
+    </div>
+  </footer>
+
+  <!-- ───────── Ventana de ayuda ───────── -->
+  <dialog id="infoDialog" class="dialog" aria-labelledby="infoTitle">
+    <div class="dialog-head">
+      <h2 id="infoTitle">¿Cómo funciona?</h2>
+      <button type="button" id="infoClose" class="icon-btn" aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <ol class="dialog-list">
+      <li>Elige la <strong>escala</strong> y la <strong>nota mínima</strong> para aprobar.</li>
+      <li>Agrega tus <strong>cortes</strong> con su porcentaje (deben sumar 100%).</li>
+      <li>Escribe las notas que ya tienes; las que faltan déjalas vacías.</li>
+      <li>El resumen te dice tu promedio y <strong>cuánto necesitas</strong> en lo que falta.</li>
+      <li>Descarga el reporte en <strong>PDF</strong> cuando quieras.</li>
+    </ol>
+    <p class="muted">El cálculo es: nota × porcentaje ÷ 100, sumado por cada corte.</p>
+  </dialog>
+</body>
+</html>
